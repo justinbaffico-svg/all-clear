@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ALL CLEAR: sound test</title>
+<!-- ES modules need http. Run: node tests/audio.mjs --serve -->
+<style>
+  body { margin: 0 auto; max-width: 860px; padding: 16px; background: #0b1a22; color: #e9dcc0; font: 16px/1.4 system-ui, sans-serif; }
+  h1 { font-size: 20px; } h2 { font-size: 14px; color: #ffb45e; margin: 20px 0 6px; }
+  button { font: inherit; color: inherit; background: #1f3b45; border: 1px solid #6f97a0; border-radius: 4px; padding: 9px 12px; margin: 0 6px 6px 0; }
+  button:active { background: #6f97a0; }
+  label { display: grid; grid-template-columns: 70px 1fr 44px; gap: 10px; align-items: center; min-height: 34px; }
+  .pad { height: 110px; border: 1px solid #6f97a0; border-radius: 4px; display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; margin-bottom: 8px; }
+</style>
+<h1>ALL CLEAR: sound test</h1>
+<p>Press Unlock first. Set the ambience, then try each sound over it.</p>
+<div id="ui"></div>
+<h2>Glass (drag)</h2>
+<div class="pad" data-drag="wipe">wipe</div>
+<div class="pad" data-drag="write">write</div>
+<script type="module">
+  import { createAudio } from '../src/audio.js';
+  window.createAudio = createAudio;
+  const audio = window.audio = createAudio();
+  const ui = document.querySelector('#ui');
+  const group = (title) => { const h = document.createElement('h2'); h.textContent = title; ui.append(h); };
+  const button = (name, fn) => { const b = document.createElement('button'); b.textContent = name; b.onclick = fn; ui.append(b); };
+  const slider = (name, max, value, fn) => {
+    const l = document.createElement('label'), i = document.createElement('input'), o = document.createElement('output');
+    Object.assign(i, { type: 'range', min: 0, max, step: max > 1 ? 1 : 0.05, value });
+    o.value = value;
+    i.oninput = () => { o.value = i.value; fn(+i.value); };
+    l.append(name, i, o); ui.append(l);
+  };
+
+  group('Context');
+  button('Unlock', () => audio.unlock());
+  button('suspend()', () => audio.suspend());
+  button('resume()', () => audio.resume());
+  slider('volume', 1, 1, (v) => audio.setVolume(v));
+
+  group('Ambience');
+  button('Typical night', () => audio.ambience({ wind: 0.5, hum: 0.5, breath: 1, dread: 0.2, lamp: 1 }));
+  button('Silence', () => audio.ambience({ wind: 0, hum: 0, breath: 0, dread: 0, lamp: 1 }));
+  for (const k of ['wind', 'hum', 'breath', 'dread', 'lamp']) slider(k, k === 'breath' ? 5 : 1, k === 'lamp' ? 1 : 0, (v) => audio.ambience({ [k]: v }));
+
+  group('Levers');
+  for (let n = 1; n <= 6; n++) { button(`${n} pull`, () => audio.lever(n, true)); button(`${n} back`, () => audio.lever(n, false)); }
+  button('jam 1', () => audio.leverJam(1)); button('jam 5', () => audio.leverJam(5));
+
+  group('Outside');
+  for (const [m, a, b] of [['signalArm', 'clear', 'danger'], ['points', 'to Spur', 'to Town'], ['gate', 'open', 'shut']]) {
+    button(`${m}: ${a}`, () => audio[m](true)); button(`${m}: ${b}`, () => audio[m](false));
+  }
+  for (const near of [0, 0.5, 1]) button(`steps, near ${near}`, () => audio.steps(true, { pan: near - 0.5, near }));
+  button('steps off', () => audio.steps(false));
+
+  group('Bells and knocks');
+  for (const from of ['tunnel', 'own', 'spur']) { button(`bell 2, ${from}`, () => audio.bell(2, { from })); button(`bell 5, ${from}`, () => audio.bell(5, { from })); }
+  button('knock 2, floor', () => audio.knock(2)); button('knock 5, door', () => audio.knock(5, { where: 'door' }));
+
+  group('Telephone');
+  button('ring', () => audio.phoneRing(true)); button('stop ringing', () => audio.phoneRing(false));
+  button('up', () => audio.phoneUp()); button('voice, 5 s', () => audio.phoneVoice(5)); button('down', () => audio.phoneDown());
+
+  group('Box');
+  button('hatch', () => audio.hatch()); button('bolt shut', () => audio.bolt(true)); button('bolt open', () => audio.bolt(false));
+  button('glassTouch', () => audio.glassTouch());
+
+  group('Stings');
+  for (const k of ['seen', 'fail', 'hour', 'reveal']) button(k, () => audio.sting(k));
+
+  group('Music');
+  for (const k of ['title', 'finale', 'clear', 'relieved', null]) button(String(k), () => audio.music(k));
+
+  for (const pad of document.querySelectorAll('.pad')) {
+    let last = null;
+    pad.onpointerdown = (e) => { audio.unlock(); pad.setPointerCapture(e.pointerId); last = e; };
+    pad.onpointerup = pad.onpointercancel = () => { last = null; };
+    pad.onpointermove = (e) => {
+      if (!last) return;
+      const v = Math.hypot(e.clientX - last.clientX, e.clientY - last.clientY) / Math.max(1, e.timeStamp - last.timeStamp);
+      audio[pad.dataset.drag](Math.min(1, v / 1.5));
+      last = e;
+    };
+  }
+</script>
+</html>

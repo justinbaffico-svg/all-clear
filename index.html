@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>All Clear</title>
+<meta name="description" content="A short horror game for phones and desktop. One night in a railway signal box. Clear glass shows you the railway. Fogged glass shows you what is using it.">
+<meta name="theme-color" content="#070c0e">
+<meta property="og:title" content="All Clear">
+<meta property="og:description" content="One night in a railway signal box. Clear glass shows you the railway. Fogged glass shows you what is using it.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://allclear.baffico.me/">
+<meta property="og:image" content="https://allclear.baffico.me/icons/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="assets/fonts/cabin700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.min.js" } }</script>
+</head>
+<body>
+<canvas id="scene" tabindex="0" aria-label="The signal box. Levers 1 to 6, a window, a telephone and a block bell."></canvas>
+
+<div id="hud" hidden>
+  <button id="pause" class="round" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+  <button id="turn" class="round" aria-label="Turn round"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5"/></svg><span>Turn round</span></button>
+  <div id="ring" hidden></div>
+</div>
+<div id="low" aria-live="polite">
+  <p id="hint"></p>
+  <p id="caption"></p>
+  <button id="phone" hidden><span class="who">Control</span><span id="line"></span><i aria-hidden="true"></i></button>
+</div>
+<div id="passage" aria-live="polite"></div>
+<div id="hour" aria-live="polite"><b></b><span></span></div>
+
+<section id="title" class="screen">
+  <h1>All Clear</h1>
+  <p class="tag">Clear glass shows you the railway.<br>Fogged glass shows you what is using it.</p>
+  <div class="menu">
+    <button id="begin" disabled>Loading</button>
+    <button id="resume-night" class="plain" hidden></button>
+    <button class="plain open-settings">Settings</button>
+  </div>
+  <p id="marks"></p>
+  <p class="small">About 15 minutes. Best in the dark, with headphones.</p>
+</section>
+
+<dialog id="settings">
+  <h2>Settings</h2>
+  <label>Volume <input id="s-volume" type="range" min="0" max="1" step="0.05"></label>
+  <label class="tick"><input id="s-gentle" type="checkbox"><span>Slower night<small>More time for every decision</small></span></label>
+  <label class="tick"><input id="s-calm" type="checkbox"><span>Reduced motion<small>No sway, softer turns and grain</small></span></label>
+  <label class="tick"><input id="s-hints" type="checkbox"><span>Hints<small>Point at the next lever when you are stuck</small></span></label>
+  <div class="menu"><button id="s-back">Done</button><button id="s-card" class="plain">Read the instructions</button><button id="s-hour" class="plain">Restart this hour</button><button id="s-quit" class="plain">Leave the box</button></div>
+</dialog>
+
+<dialog id="card" class="paper"><div class="sheet"></div><button class="close">Put it back</button></dialog>
+<dialog id="book" class="paper"><div class="sheet"></div><div class="leaf"><button id="older">Turn back</button><button class="close">Close the book</button><button id="newer">Tonight</button></div></dialog>
+
+<section id="end" class="screen" hidden><h2></h2><div class="body"></div><div class="menu"><button id="again"></button><button id="home" class="plain">Title</button></div></section>
+<section id="lost" class="screen" hidden><p class="why"></p><p class="line"></p></section>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
